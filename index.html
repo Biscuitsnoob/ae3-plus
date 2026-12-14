@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AE³-Plus · 视觉引导的机械臂智能体</title>
+  <meta name="description" content="2026 无界杯慧眼巧手项目。AE³-Plus 结合双视角视觉感知、2.5D 几何与视觉语言模型，完成 LIBERO 桌面抓放。查看三段可逐步回放的仿真实录。">
+  <meta property="og:title" content="AE³-Plus · Vision-guided robotic manipulation">
+  <meta property="og:description" content="双路 RGB 视觉，单次任务规划。交互回放三项 LIBERO 机械臂抓放任务。">
+  <meta property="og:url" content="https://biscuitsnoob.github.io/ae3-plus/">
+  <meta property="og:image" content="https://biscuitsnoob.github.io/ae3-plus/assets/preview.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.6Q6 2.8 7.7 3.8L20 11q1.8 1 0 2L7.7 20.2Q6 21.2 6 19.4Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.42c.57.1.78-.24.78-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.27-5.23-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.73.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.38-5.25 5.67.42.36.78 1.06.78 2.14v3.16c0 .31.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#overview"><img src="assets/mark.svg" alt="" width="34" height="34">AE³-Plus</a>
+      <nav id="nav">
+        <a href="#overview" data-en="Overview" aria-current="location">项目概览</a>
+        <a href="#demo" data-en="Replays">任务回放</a>
+        <a href="#method" data-en="Method">技术方案</a>
+        <a href="#results" data-en="Results">评测结果</a>
+      </nav>
+      <div class="utilities">
+        <button id="language" aria-label="Switch to English"><svg><use href="#lang"/></svg><span>EN</span></button>
+        <a class="github" href="https://github.com/Biscuitsnoob/ae3-plus" aria-label="GitHub"><svg><use href="#github"/></svg><span>GitHub</span><svg><use href="#out"/></svg></a>
+        <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="菜单"><svg><path d="M3 7h18M3 17h18"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="overview">
+      <div class="hero wrap">
+        <div class="intro">
+          <p class="eyebrow"><i></i><span data-en="2026 Wujie Cup  /  UESTC AI Challenge">2026 无界杯&ensp;/&ensp;慧眼巧手</span></p>
+          <h1 aria-label="AE³-Plus">AE<sup>3</sup><span>-Plus</span></h1>
+          <p class="subtitle" data-en="Vision-guided robotic manipulation">视觉引导的机械臂智能体</p>
+          <p class="summary" data-en="One model call plans two pick-and-place operations. Two RGB cameras guide a CPU controller through 304 steps in LIBERO.">在 LIBERO 仿真中，一次模型调用规划两次抓放。机械臂通过两路 RGB 图像定位目标，在 CPU 上完成 304 步闭环控制。</p>
+          <div class="actions">
+            <a class="button primary" href="#demo" id="watch"><svg><use href="#play"/></svg><span data-en="Play demo">观看演示</span></a>
+            <a class="button secondary" href="#method"><span data-en="Explore method">技术方案</span><svg><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+        <figure class="arm">
+          <img src="assets/arm.webp" fetchpriority="high" alt="白色机械臂夹起蓝色罐子的概念示意图" width="1536" height="1024">
+          <svg viewBox="0 0 768 512" class="annotations" aria-hidden="true">
+            <path d="M103 44h16m-8-8v16m598 270h16m-8-8v16M83 340h14m-7-7v14M440 476h14m-7-7v14" stroke="#99b1d3"/>
+            <g stroke="#1b59f6" stroke-width="1.3">
+              <path d="M131 381v-12h12m51 0h12v12m0 80v12h-12m-51 0h-12v-12" stroke-width="2.3"/>
+              <path d="m206 420 40-39h78M308 140l-52-52h-78"/>
+              <circle cx="308" cy="140" r="6" fill="#fff"/><circle cx="308" cy="140" r="2.5" fill="currentColor"/>
+              <circle cx="206" cy="420" r="3.2" fill="currentColor"/>
+            </g>
+            <text x="178" y="78">7-DOF ARM</text>
+            <text x="248" y="370">GRASP</text>
+          </svg>
+          <figcaption data-en="Concept render">机械臂示意图</figcaption>
+        </figure>
+      </div>
+      <dl class="wrap stats">
+        <div><dt data-en="Public tasks completed">公开任务完成数</dt><dd>3 <small>/ 3</small></dd></div>
+        <div><dt data-en="Mean local score">本地评测均分</dt><dd>99.96 <small>/ 100</small></dd></div>
+        <div><dt data-en="VLM calls per task">每题模型调用</dt><dd>1 <small data-en="call">次</small></dd></div>
+        <div><dt data-en="Invalid actions">无效动作数</dt><dd>0 <small>/ 588</small></dd></div>
+      </dl>
+    </section>
+    <section id="demo" class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">01 / REPLAYS</p><h2 data-en="Task replays">任务回放</h2></div>
+          <div class="tasks" role="group" aria-label="LIBERO">
+            <button data-task="duo" aria-pressed="true" data-en="Two cans">双物入篮</button>
+            <button data-task="soup" aria-pressed="false" data-en="Soup can">单罐入篮</button>
+            <button data-task="bowl" aria-pressed="false" data-en="Bowl">黑碗放盘</button>
+          </div>
+        </div>
+        <div class="replay">
+          <div>
+            <div id="player">
+              <div class="screen">
+                <video id="video" width="512" height="256" poster="assets/duo.webp" preload="metadata" muted playsinline controls src="assets/duo.mp4" aria-label="LIBERO 3"></video>
+                <span class="cam" data-en="External">外部相机</span><span class="cam right" data-en="Wrist">腕部相机</span>
+                <button id="overlay" aria-label="播放"><svg><use href="#play"/></svg></button>
+              </div>
+              <div class="controls">
+                <input id="scrub" type="range" min="0" max="304" step="1" value="0" aria-label="控制步">
+                <button id="playback" aria-label="播放"><svg><use href="#play"/></svg></button>
+                <span class="time"><span id="now">0:00</span> / <span id="total">0:15</span></span>
+                <span class="position">STEP <b id="current">000</b> / <span id="count">304</span></span>
+                <button id="speed" aria-label="播放速度">1×</button>
+                <button id="fullscreen" aria-label="全屏"><svg><use href="#expand"/></svg></button>
+              </div>
+            </div>
+            <div class="footnote clip"><span id="clip-id">045 · LIBERO-3</span><a id="original" href="assets/duo.mp4"><span data-en="Full replay">完整原片</span><svg><use href="#out"/></svg></a></div>
+          </div>
+          <div class="inspector">
+            <h3 id="instruction" aria-live="polite">把番茄酱罐和字母汤罐放进篮子</h3>
+            <p id="descriptor"></p>
+            <div id="events"></div>
+            <div class="graph">
+              <div><span data-en="End-effector Z">末端 Z 坐标</span><output id="height" for="scrub"></output></div>
+              <svg viewBox="0 0 500 68" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#195cff" stop-opacity=".16"/><stop offset="1" stop-color="#195cff" stop-opacity=".01"/></linearGradient></defs>
+                <path d="M0 14H500M0 36H500M0 58H500" stroke="#d7e0ef" stroke-width="1" stroke-dasharray="4 5"/>
+                <path id="fill" fill="url(#shade)"/><path id="line" stroke="#215ef6" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                <path id="hair" stroke="#215ef6" stroke-width="1.2"/>
+                <circle id="point" r="5.3" fill="#215ef6" stroke="white" stroke-width="2"/>
+              </svg>
+              <input type="range" id="plot" aria-label="按高度曲线定位控制步" min="0" max="304" value="0" step="1">
+            </div>
+          </div>
+        </div>
+        <p class="footnote" data-en="Recorded in LIBERO at 20 fps. Select a milestone or drag the height curve to inspect a frame. Each plot uses the scene’s own world coordinates.">LIBERO 仿真实录，20 帧/秒。点击关键步骤或拖动曲线查看对应画面。末端高度取自各场景的世界坐标系。</p>
+        <noscript><a href="assets/bowl.mp4">黑碗放盘</a> · <a href="assets/soup.mp4">单罐入篮</a> · <a href="assets/duo.mp4">双物入篮</a></noscript>
+      </div>
+    </section>
+    <section id="method" class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">02 / METHOD</p><h2 data-en="How it works">技术方案</h2></div>
+          <p class="specs">4 CPU &ensp;·&ensp; 2 GiB RAM &ensp;·&ensp; <span data-en="No GPU">无 GPU</span></p>
+        </div>
+        <p class="lead" data-en="I split task planning from motion control. A vision-language model chooses the objects and sequence. A local controller uses fresh observations to decide where to close the gripper and when to release.">我把任务规划和动作控制分开。视觉语言模型决定先抓什么、放到哪里。控制器根据每一步的新观测，决定夹爪怎样靠近、何时闭合、在哪里松开。</p>
+        <div class="methods">
+          <article>
+            <svg viewBox="0 0 280 120" aria-hidden="true">
+              <g transform="translate(32 14)">
+                <rect x="0" y="4" width="132" height="85" rx="7" fill="#fff"/>
+                <path d="M0 38h132M12 71l20-9 17 7-20 10Z" stroke="#a9c1f7"/>
+                <path d="M20 61V39l11-6 13 5v23l-12 6Z" fill="#d7e6ff"/><path d="M20 39l12 5 12-6M32 44v23"/>
+                <path d="M72 44v25c0 10 28 10 28 0V44" fill="#447aff"/><ellipse cx="86" cy="44" rx="14" ry="5" fill="#d6e4ff"/>
+                <path d="M64 43V31h12m20 0h12v12m0 26v12H96m-20 0H64V69" stroke-width="2.5"/>
+                <path d="M108 31 145 12m-37 69 37 4" stroke-dasharray="3 4"/>
+                <rect x="145" y="12" width="72" height="73" rx="7" fill="#ecf2ff"/>
+                <circle cx="181" cy="49" r="22" fill="#bacfff"/><circle cx="181" cy="49" r="16" fill="white"/>
+                <path d="M153 49h56M181 21v56" stroke-dasharray="4 4"/>
+              </g>
+            </svg>
+            <h3 data-en="Find the target in two views">用两路图像定位目标</h3>
+            <p data-en="The external camera finds objects. The wrist camera estimates depth and grip width as the arm approaches. Six quantized networks run in NumPy on the CPU, without a depth sensor.">外部相机找出物体，腕部相机近距离估计深度和夹持宽度。两路输入都只有 128 × 128 的 RGB 图像，六组量化网络用 NumPy 在 CPU 上推理。</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 280 120" aria-hidden="true">
+              <rect x="35" y="20" width="82" height="80" rx="8" fill="white"/>
+              <path d="M35 41h82M47 31h1m7 0h1m7 0h1" stroke-width="2.5"/>
+              <path d="m62 58-12 10 12 10m26-20 12 10-12 10M79 53 70 83" stroke-width="2.7"/>
+              <path d="M117 60h25M177 60h33V27h14M210 60v31h14" stroke-dasharray="4 4"/>
+              <path d="m160 41 19 19-19 19-19-19Z" fill="#dbe7ff"/>
+              <circle cx="232" cy="27" r="11" fill="#326bff"/><path d="m227 27 4 4 6-7" stroke="white" stroke-width="2"/>
+              <circle cx="232" cy="91" r="11" fill="white"/><path d="m228 87 8 8m0-8-8 8"/>
+              <path d="M221 91h-61V79" stroke-dasharray="4 4"/>
+            </svg>
+            <h3 data-en="Turn one plan into many actions">把指令编成条件程序</h3>
+            <p data-en="The model writes a short program that the controller interprets using a restricted Python syntax tree. After a test lift, two camera views and the finger gap tell the controller whether to carry the object or try again.">模型生成一段带条件分支的程序，本地解释器只执行白名单内的 Python 语句。闭爪后先试提，再结合前后画面与指间距，决定继续搬运还是重新抓取。</p>
+          </article>
+          <article>
+            <svg viewBox="0 0 280 120" aria-hidden="true">
+              <path d="m42 66 95-42 101 39-95 44Z" fill="#edf3ff"/>
+              <path d="m66 55 100 41M89 45l101 40M113 35l101 39M67 76l95-42M93 86l95-42M118 97l95-43" stroke="#aec7ff"/>
+              <path d="M42 66V51l95-42 101 39v15m-196-12 101 41 95-44m-95 44v15" stroke-dasharray="4 4"/>
+              <path d="M90 37v29c0 13 43 13 43 0V37" fill="#4279fc"/><ellipse cx="111.5" cy="37" rx="21.5" ry="9" fill="#ccdfff"/>
+              <ellipse cx="174" cy="61" rx="23" ry="10" stroke-dasharray="4 3" fill="#fff"/>
+              <path d="M174 13v40m-7-8 7 8 7-8" stroke-width="2.5"/>
+            </svg>
+            <h3 data-en="Leave room for the second can">给第二件物品留出空间</h3>
+            <p data-en="The first 2.5D height map offered 402 poses for the first can, but none guaranteed space for the second. The arm took another look at the basket and tested more orientations to find a layout for both.">控制器根据腕摄画面构建 2.5D 高度图。最初找到的 402 种首罐放姿都无法确认能为第二罐留位。机械臂再次观察篮口，尝试更多角度后找到了合适的布局。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="block">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="kicker">03 / RESULTS</p><h2 data-en="Local evaluation">评测结果</h2></div>
+          <p class="specs">LIBERO &ensp;/&ensp; 045-itemfix</p>
+        </div>
+        <p class="lead" data-en="Each public task was run once locally in the competition’s two-container environment with a fixed seed and known camera parameters. Scores include both completion and step efficiency. They exclude hidden tasks and competition rankings.">使用赛事双容器环境在本地评测。三道公开题各运行一次，初态固定、相机参数已知。自动分计入完成度与步数效率，不含隐藏题成绩或赛事排名。</p>
+        <div class="table-area">
+          <table>
+            <thead><tr><th data-en="Task">任务</th><th class="seed" data-en="Seed">种子</th><th data-en="Steps">控制步</th><th class="calls" data-en="VLM calls">模型调用</th><th data-en="Score">自动分</th><th data-en="Replay">回放</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><span class="num">01</span><span data-en="Bowl onto plate">黑碗放盘</span></th><td class="seed">42</td><td>134</td><td class="calls">1</td><td>100.00</td><td><a href="assets/bowl.mp4" data-replay="bowl" aria-label="播放 黑碗放盘"><svg><use href="#play"/></svg></a></td></tr>
+              <tr><th scope="row"><span class="num">02</span><span data-en="Soup can into basket">字母汤罐入篮</span></th><td class="seed">43</td><td>150</td><td class="calls">1</td><td>100.00</td><td><a href="assets/soup.mp4" data-replay="soup" aria-label="播放 字母汤罐入篮"><svg><use href="#play"/></svg></a></td></tr>
+              <tr><th scope="row"><span class="num">03</span><span data-en="Two cans into basket">双物入篮</span></th><td class="seed">44</td><td>304</td><td class="calls">1</td><td>99.87</td><td><a href="assets/duo.mp4" data-replay="duo" aria-label="播放 双物入篮"><svg><use href="#play"/></svg></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote" data-en="All three tasks were completed in simulation. The two-can task took 304 steps, four beyond the 300-step threshold for full efficiency credit.">三项仿真任务均已完成。双物入篮用了 304 步，比拿满效率分的 300 步多了 4 步，因此自动分为 99.87。</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">
+    <a class="brand" href="#overview"><img src="assets/mark.svg" alt="" width="28" height="28">AE³-Plus</a>
+    <span data-en="2026 Wujie Cup · Team Kaibai">2026 无界杯 · 开摆队</span>
+    <a href="https://github.com/Biscuitsnoob"><span>@Biscuitsnoob</span><svg><use href="#out"/></svg></a>
+  </div></footer>
+</body>
+</html>
